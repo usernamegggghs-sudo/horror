@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ТЕБЕ НЕ УЙТИ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Courier New', monospace;
+      flex-direction: column;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ----- ГЛИТЧ-ФОН ----- */
+    .glitch-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #0a0a0a;
+      filter: blur(0.5px); /* Лёгкая размытость */
+    }
+
+    /* 1. ШУМ (мелкие точки) - 300 штук */
+    .noise {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(155, 77, 255, 0.4);
+      animation: noiseFlicker 0.05s infinite alternate;
+    }
+    @keyframes noiseFlicker {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 0.9; transform: scale(1.5); }
+    }
+
+    /* 2. БЫСТРЫЕ КВАДРАТЫ */
+    .fast-square {
+      position: absolute;
+      background: #7b2fbe;
+      animation: fastSquare 0.1s infinite alternate;
+      opacity: 0.6;
+    }
+    @keyframes fastSquare {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translate(50px, -30px) scale(1.5); opacity: 0; }
+    }
+
+    /* 3. БЫСТРЫЕ ПРЯМОУГОЛЬНИКИ */
+    .fast-rect {
+      position: absolute;
+      background: #9b4dff;
+      animation: fastRect 0.08s infinite alternate;
+      opacity: 0.5;
+    }
+    @keyframes fastRect {
+      0% { transform: translate(0, 0) scaleX(0.5) scaleY(1); opacity: 0; }
+      50% { opacity: 0.7; }
+      100% { transform: translate(-40px, 40px) scaleX(2) scaleY(0.5); opacity: 0; }
+    }
+
+    /* 4. БЫСТРЫЕ ЛИНИИ (вертикальные) */
+    .fast-vline {
+      position: absolute;
+      width: 2px;
+      background: #b07cff;
+      animation: fastVLine 0.06s infinite alternate;
+      opacity: 0.6;
+    }
+    @keyframes fastVLine {
+      0% { transform: translateX(0) scaleY(0.3); opacity: 0; }
+      50% { opacity: 0.9; }
+      100% { transform: translateX(30px) scaleY(2); opacity: 0; }
+    }
+
+    /* 5. БЫСТРЫЕ ЛИНИИ (горизонтальные) */
+    .fast-hline {
+      position: absolute;
+      height: 2px;
+      background: #d4a5ff;
+      animation: fastHLine 0.07s infinite alternate;
+      opacity: 0.5;
+    }
+    @keyframes fastHLine {
+      0% { transform: translateY(0) scaleX(0.3); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-30px) scaleX(2); opacity: 0; }
+    }
+
+    /* 6. СТАРЫЙ ЭКРАН — горизонтальные полосы */
+    .scanline {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: rgba(123, 47, 190, 0.15);
+      animation: scanMove 0.2s linear infinite;
+    }
+    @keyframes scanMove {
+      0% { transform: translateY(-100%); opacity: 0; }
+      10% { opacity: 0.5; }
+      90% { opacity: 0.5; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+
+    /* 7. ЦВЕТНЫЕ ВСПЫШКИ (фиолетовые) */
+    .flash {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      animation: flashFade 0.3s ease-out forwards;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+    @keyframes flashFade {
+      0% { opacity: 0; }
+      10% { opacity: 0.4; }
+      100% { opacity: 0; }
+    }
+
+    /* ----- КОНТЕНТ (поверх) ----- */
+    .content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      animation: contentGlitch 0.5s infinite;
+    }
+    @keyframes contentGlitch {
+      0% { transform: translate(0, 0); }
+      5% { transform: translate(-8px, 5px); }
+      10% { transform: translate(8px, -5px); }
+      15% { transform: translate(-5px, 3px); }
+      20% { transform: translate(5px, -3px); }
+      25% { transform: translate(0, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    #mainText {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #b07cff;
+      text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44, 0 0 150px #7b2fbe22;
+      transition: font-size 0.3s ease;
+      animation: textGlitch 0.3s infinite;
+    }
+    @keyframes textGlitch {
+      0% { text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44; transform: skew(0deg); }
+      10% { text-shadow: -4px 0 #9b4dff, 4px 0 #b07cff; transform: skew(5deg); }
+      20% { text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44; transform: skew(-3deg); }
+      30% { text-shadow: 3px -3px #9b4dff, -3px 3px #b07cff; transform: skew(4deg); }
+      40% { text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44; transform: skew(-2deg); }
+      50% { text-shadow: -3px 3px #9b4dff, 3px -3px #b07cff; transform: skew(3deg); }
+      60% { text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44; transform: skew(0deg); }
+      100% { text-shadow: 0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44; transform: skew(0deg); }
+    }
+
+    .sub {
+      margin-top: 30px;
+      font-size: 1.2rem;
+      color: #d4a5ff;
+      opacity: 0;
+      transition: 1.5s;
+      text-shadow: 0 0 40px #9b4dff66, 0 0 80px #7b2fbe33;
+    }
+    .sub.show { opacity: 1; }
+
+    .back-link {
+      margin-top: 50px;
+      padding: 12px 28px;
+      border: 1px solid #71DECC88;
+      color: #71DECC;
+      text-decoration: none;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: 1.5s;
+      border-radius: 4px;
+      background: rgba(113, 222, 204, 0.05);
+      backdrop-filter: blur(4px);
+      letter-spacing: 2px;
+      box-shadow: 0 0 40px #71DECC44, 0 0 80px #71DECC22, 0 0 120px #71DECC11;
+      animation: softGlow 2.5s infinite alternate;
+    }
+    @keyframes softGlow {
+      0% { box-shadow: 0 0 40px #71DECC44, 0 0 80px #71DECC22; }
+      100% { box-shadow: 0 0 70px #71DECC88, 0 0 140px #71DECC44, 0 0 200px #71DECC22; }
+    }
+    .back-link.show { opacity: 1; }
+    .back-link:hover {
+      background: rgba(113, 222, 204, 0.15);
+      transform: scale(1.05);
+    }
+
+    .glitch-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(123, 47, 190, 0.12);
+      z-index: 2;
+      pointer-events: none;
+      animation: flashOut 0.3s forwards;
+    }
+    @keyframes flashOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glitch-bg" id="glitchBg"></div>
+
+  <div class="content">
+    <div id="mainText">ТЕБЕ НЕ УЙТИ</div>
+    <div class="sub" id="subText">Ты думал, это кнопка выхода?</div>
+    <a href="tg://resolve?domain=SunscreenRequired" class="back-link" id="backLink">⟳ Вернуться в игру</a>
+  </div>
+
+  <script>
+    const bg = document.getElementById('glitchBg');
+
+    // ===== 1. ШУМ (300 точек) =====
+    for (let i = 0; i < 300; i++) {
+      const noise = document.createElement('div');
+      noise.className = 'noise';
+      noise.style.left = Math.random() * 100 + '%';
+      noise.style.top = Math.random() * 100 + '%';
+      noise.style.width = (1 + Math.random() * 3) + 'px';
+      noise.style.height = noise.style.width;
+      noise.style.animationDelay = Math.random() * 0.05 + 's';
+      bg.appendChild(noise);
+    }
+
+    // ===== 2. БЫСТРЫЕ КВАДРАТЫ (100 штук) =====
+    for (let i = 0; i < 100; i++) {
+      const square = document.createElement('div');
+      square.className = 'fast-square';
+      const size = 5 + Math.random() * 40;
+      square.style.width = size + 'px';
+      square.style.height = size + 'px';
+      square.style.left = Math.random() * 100 + '%';
+      square.style.top = Math.random() * 100 + '%';
+      square.style.animationDelay = Math.random() * 0.1 + 's';
+      square.style.background = `hsl(280, 100%, ${40 + Math.random() * 40}%)`;
+      bg.appendChild(square);
+    }
+
+    // ===== 3. БЫСТРЫЕ ПРЯМОУГОЛЬНИКИ (80 штук) =====
+    for (let i = 0; i < 80; i++) {
+      const rect = document.createElement('div');
+      rect.className = 'fast-rect';
+      rect.style.width = (10 + Math.random() * 60) + 'px';
+      rect.style.height = (3 + Math.random() * 20) + 'px';
+      rect.style.left = Math.random() * 100 + '%';
+      rect.style.top = Math.random() * 100 + '%';
+      rect.style.animationDelay = Math.random() * 0.08 + 's';
+      rect.style.background = `hsl(280, 100%, ${50 + Math.random() * 30}%)`;
+      bg.appendChild(rect);
+    }
+
+    // ===== 4. БЫСТРЫЕ ВЕРТИКАЛЬНЫЕ ЛИНИИ (60 штук) =====
+    for (let i = 0; i < 60; i++) {
+      const line = document.createElement('div');
+      line.className = 'fast-vline';
+      line.style.left = Math.random() * 100 + '%';
+      line.style.top = Math.random() * 100 + '%';
+      line.style.height = (20 + Math.random() * 80) + 'px';
+      line.style.animationDelay = Math.random() * 0.06 + 's';
+      bg.appendChild(line);
+    }
+
+    // ===== 5. БЫСТРЫЕ ГОРИЗОНТАЛЬНЫЕ ЛИНИИ (60 штук) =====
+    for (let i = 0; i < 60; i++) {
+      const line = document.createElement('div');
+      line.className = 'fast-hline';
+      line.style.left = Math.random() * 100 + '%';
+      line.style.top = Math.random() * 100 + '%';
+      line.style.width = (20 + Math.random() * 80) + '%';
+      line.style.animationDelay = Math.random() * 0.07 + 's';
+      bg.appendChild(line);
+    }
+
+    // ===== 6. ПОЛОСЫ СТАРОГО ЭКРАНА (30 штук) =====
+    for (let i = 0; i < 30; i++) {
+      const scan = document.createElement('div');
+      scan.className = 'scanline';
+      scan.style.top = Math.random() * 100 + '%';
+      scan.style.animationDelay = Math.random() * 0.2 + 's';
+      scan.style.height = (1 + Math.random() * 3) + 'px';
+      bg.appendChild(scan);
+    }
+
+    // ===== 7. ПОСТОЯННЫЙ ХАОС (новые элементы каждые 50 мс) =====
+    setInterval(() => {
+      // Случайная вспышка
+      const flash = document.createElement('div');
+      flash.className = 'flash';
+      flash.style.background = `hsla(280, 100%, 60%, ${0.1 + Math.random() * 0.3})`;
+      flash.style.animationDuration = (0.1 + Math.random() * 0.2) + 's';
+      bg.appendChild(flash);
+      setTimeout(() => flash.remove(), 400);
+
+      // Случайный квадрат
+      const square = document.createElement('div');
+      square.className = 'fast-square';
+      const size = 5 + Math.random() * 30;
+      square.style.width = size + 'px';
+      square.style.height = size + 'px';
+      square.style.left = Math.random() * 100 + '%';
+      square.style.top = Math.random() * 100 + '%';
+      square.style.animationDuration = (0.03 + Math.random() * 0.07) + 's';
+      square.style.background = `hsl(280, 100%, ${40 + Math.random() * 40}%)`;
+      bg.appendChild(square);
+      setTimeout(() => square.remove(), 200);
+
+      // Случайная линия
+      const line = document.createElement('div');
+      line.className = 'fast-vline';
+      line.style.left = Math.random() * 100 + '%';
+      line.style.top = Math.random() * 100 + '%';
+      line.style.height = (20 + Math.random() * 60) + 'px';
+      line.style.animationDuration = (0.03 + Math.random() * 0.05) + 's';
+      bg.appendChild(line);
+      setTimeout(() => line.remove(), 200);
+    }, 50);
+
+    // ===== 8. РОСТ ТЕКСТА =====
+    const mainText = document.getElementById('mainText');
+    let size = 1.2;
+    const maxSize = 8;
+
+    setInterval(() => {
+      if (size < maxSize) {
+        size += 0.12;
+        mainText.style.fontSize = size + 'rem';
+        mainText.style.transform = `scale(${1 + Math.random() * 0.02})`;
+        setTimeout(() => mainText.style.transform = 'scale(1)', 150);
+      }
+    }, 1000);
+
+    // ===== 9. ТАЙМИНГИ =====
+    setTimeout(() => document.getElementById('subText').classList.add('show'), 2000);
+    setTimeout(() => document.getElementById('backLink').classList.add('show'), 5000);
+
+    // ===== 10. КЛИК =====
+    document.body.addEventListener('click', () => {
+      const flash = document.createElement('div');
+      flash.className = 'glitch-flash';
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 400);
+
+      mainText.style.transform = 'skew(8deg) scale(1.15)';
+      mainText.style.textShadow = '0 0 80px #7b2fbe, 0 0 160px #9b4dff, 0 0 250px #b07cff';
+      setTimeout(() => {
+        mainText.style.transform = 'skew(0deg) scale(1)';
+        mainText.style.textShadow = '0 0 40px #7b2fbe88, 0 0 80px #7b2fbe44';
+      }, 300);
+    });
+
+    // ===== 11. ЗВУКИ =====
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+        const silentBuffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+        const source = audioCtx.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(audioCtx.destination);
+        source.start();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(initAudio, 100);
+    });
+    document.addEventListener('click', initAudio, { once: true });
+
+    function playGlitchSound() {
+      try {
+        initAudio();
+        const duration = 0.1 + Math.random() * 0.2;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+          const hum = Math.sin(i / bufferSize * Math.PI * 2 * (80 + Math.random() * 200)) * 0.5;
+          const glitch = (Math.random() > 0.8) ? (Math.random() * 2 - 1) * 0.7 : 0;
+          const noise = (Math.random() * 2 - 1) * 0.3;
+          data[i] = hum + glitch + noise;
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.15 + Math.random() * 0.15;
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+        source.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playWhisper() {
+      try {
+        initAudio();
+        const duration = 0.5 + Math.random() * 0.5;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+          const env = 0.5 + 0.5 * Math.sin(i / bufferSize * Math.PI * 2 * 0.3);
+          const noise = (Math.random() * 2 - 1) * 0.3 * env;
+          const tone = Math.sin(i / bufferSize * Math.PI * 2 * (150 + Math.random() * 200)) * 0.2 * env;
+          const click = (Math.random() > 0.95) ? (Math.random() * 2 - 1) * 0.5 : 0;
+          data[i] = noise + tone + click;
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.08 + Math.random() * 0.06;
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+      } catch (e) {}
+    }
+
+    function startSounds() {
+      if (window._soundsStarted) return;
+      window._soundsStarted = true;
+      
+      function scheduleSounds() {
+        const delay = 200 + Math.random() * 300;
+        setTimeout(() => {
+          playGlitchSound();
+          if (Math.random() > 0.3) setTimeout(playGlitchSound, 50 + Math.random() * 150);
+          scheduleSounds();
+        }, delay);
+      }
+
+      function scheduleWhispers() {
+        const delay = 1000 + Math.random() * 2000;
+        setTimeout(() => {
+          playWhisper();
+          if (Math.random() > 0.4) setTimeout(playWhisper, 300 + Math.random() * 400);
+          scheduleWhispers();
+        }, delay);
+      }
+
+      scheduleSounds();
+      scheduleWhispers();
+      setTimeout(playGlitchSound, 100);
+      setTimeout(playWhisper, 300);
+      setTimeout(playGlitchSound, 600);
+    }
+
+    setTimeout(startSounds, 500);
+    document.addEventListener('click', startSounds, { once: true });
+  </script>
+</body>
+</html>
